@@ -8,10 +8,15 @@ struct CalendarDate: Equatable {
 
     private static var cached: CalendarDate?
     private static var cachedAt: TimeInterval = 0
+    /// The menu's park is built on a background queue while the menu itself
+    /// is asking for the date, so the cache is read and written one at a time.
+    private static let cacheLock = NSLock()
 
     /// Today's date. Asked for on every frame by the scene, so the calendar
     /// is only read every few seconds.
     static var today: CalendarDate {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
         let stamp = ProcessInfo.processInfo.systemUptime
         if let cached, stamp - cachedAt < 5 { return cached }
         let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())

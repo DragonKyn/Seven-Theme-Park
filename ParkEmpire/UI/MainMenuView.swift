@@ -84,12 +84,17 @@ struct MainMenuView: View {
         .sheet(isPresented: $showingDisplay) {
             DisplaySettingsView(settings: DisplaySettings.shared)
         }
+        // Built off the main thread: the live park behind the menu takes a
+        // while to set up, and the menu should not wait for it.
+        .task {
+            guard demo == nil, GraphicsBudget.animatesMenuBackdrop else { return }
+            let park = await DemoParkBackdrop.buildPark()
+            guard !Task.isCancelled else { return }
+            demo = DemoParkBackdrop(state: park)
+        }
         .onAppear {
             router.refreshSlots()
             router.refreshTrials()
-            if demo == nil, GraphicsBudget.animatesMenuBackdrop {
-                demo = DemoParkBackdrop()
-            }
             if router.opensLadderOnMenu {
                 router.opensLadderOnMenu = false
                 ladderOnHoliday = router.opensHolidayTab

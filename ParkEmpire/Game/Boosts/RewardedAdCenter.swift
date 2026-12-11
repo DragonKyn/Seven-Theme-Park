@@ -85,6 +85,9 @@ final class RewardedAdCenter: ObservableObject {
             guard let self else { return }
             await Self.waitUntilActive()
             await self.requestTrackingPermissionIfNeeded()
+            // Starting the SDK does work on the main thread, so it waits
+            // until the menu has had a moment to come up.
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
             self.startAdvertSDK()
         }
         #endif

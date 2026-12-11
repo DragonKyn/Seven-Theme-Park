@@ -12,8 +12,18 @@ final class DemoParkBackdrop {
     let controller: GameController
     let scene: ParkScene
 
-    init() {
-        controller = GameController.demo()
+    /// Lays the park out and warms it up on a background queue. Doing this on
+    /// the main thread froze the menu for as long as it took.
+    nonisolated static func buildPark() async -> GameState {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(returning: DemoPark.makeState())
+            }
+        }
+    }
+
+    init(state: GameState) {
+        controller = GameController.demo(state: state)
 
         scene = ParkScene(size: CGSize(width: 390, height: 844))
         scene.scaleMode = .resizeFill

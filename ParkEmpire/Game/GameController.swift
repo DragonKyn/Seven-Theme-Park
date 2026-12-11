@@ -94,8 +94,8 @@ final class GameController: ObservableObject {
     }
 
     /// The park that runs behind the main menu.
-    static func demo() -> GameController {
-        GameController(state: DemoPark.makeState(), location: .slot(-1), isDemo: true)
+    static func demo(state: GameState) -> GameController {
+        GameController(state: state, location: .slot(-1), isDemo: true)
     }
 
     convenience init(newParkNamed name: String,
